@@ -1,0 +1,31 @@
+# Web framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+python-multipart==0.0.12
+
+# Database
+sqlalchemy==2.0.36
+psycopg2-binary==2.9.10
+alembic==1.14.0
+
+# Auth & Security
+bcrypt==4.2.1
+itsdangerous==2.2.0
+passlib==1.7.4
+
+# ML
+catboost==1.2.7
+sentence-transformers==3.3.1
+scikit-learn==1.5.2
+numpy==1.26.4
+pandas==2.2.3
+joblib==1.4.2
+contractions==0.1.73
+
+# Config & Validation
+pydantic==2.9.2
+pydantic-settings==2.6.1
+email-validator==2.2.0
+
+# Utils
+python-dotenv==1.0.1
