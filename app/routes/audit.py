@@ -161,7 +161,7 @@ async def price_scan(
                 "flop_proba": round(p_flop * 100, 1)
             })
 
-        # ✅ Списание и транзакция — только после успешного расчёта
+        # списание и транзакция только после успешного расчёта
         current_user.balance -= COST_PRICE_SCAN
         db.add(Transaction(
             user_id=current_user.id,
@@ -266,14 +266,13 @@ async def compare_variants(
     win_payload = data.payload_a if winner == "A" else data.payload_b
     win_result = res_a if winner == "A" else res_b
 
-    # ✅ В историю — только победитель (с меткой, откуда он)
+    # в историю только победитель (с меткой, откуда он)
     db.add(AuditLog(
         user_id=current_user.id,
         product_data={**win_payload.model_dump(), "_source": f"A/B-тест (победитель {winner})"},
         day0_result=win_result
     ))
 
-    # ✅ Одна транзакция на 10$
     current_user.balance -= COST_COMPARE
     db.add(Transaction(
         user_id=current_user.id,

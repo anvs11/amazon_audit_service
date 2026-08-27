@@ -40,6 +40,6 @@ def compute_day0_features(title: str, description: str, price: float, store: str
         'has_exclamation': 1 if ('!' in title or '!' in description) else 0,
         'is_minimalist_desc': 1 if len(clean_desc) <= 50 else 0,
         'store': store,
-        'store_freq': 0.0 # Заглушка, как и договаривались
+        'store_freq': 0.0
     }
     return features, combined_text

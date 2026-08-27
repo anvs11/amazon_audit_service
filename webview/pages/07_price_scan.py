@@ -48,7 +48,6 @@ if st.button("🔍 Построить ценовой центр", type="primary"
 
 st.caption("💰 Стоимость: **$3** — включает 13 расчётов модели + анализ 50 похожих товаров на рынке")
 
-# ================= РЕНДЕР ИЗ session_state =================
 if "last_pricescan" in st.session_state:
     data = st.session_state["last_pricescan"]
     inp, scan, mb = data["inp"], data["scan"], data["mb"]
@@ -62,7 +61,6 @@ if "last_pricescan" in st.session_state:
     best_row = df.loc[df["health_score"].idxmax()]
     cur_score = nearest_score(df, current_price)
 
-    # ---------- БЛОК A: МОДЕЛЬ ----------
     st.divider()
     st.subheader("🤖 Модель: потенциал в зависимости от цены")
     c1, c2 = st.columns(2)
@@ -91,7 +89,6 @@ if "last_pricescan" in st.session_state:
     )
     m_lo, m_hi = model_corridor(df)
 
-    # ---------- БЛОК B: РЫНОК ----------
     mkt_lo = mkt_hi = None
     st.divider()
     st.subheader("🌍 Рынок: почём продаются похожие товары")
@@ -109,11 +106,9 @@ if "last_pricescan" in st.session_state:
     else:
         st.caption("Рыночные данные не загружены — показана только модельная оценка.")
 
-    # ---------- БЛОК C: ВЕРДИКТ ----------
     st.divider()
     st.subheader("🎯 Вердикт ценового центра")
 
-    # Инсайт о плоской кривой
     score_spread = df["health_score"].max() - df["health_score"].min()
     if score_spread < 2:
         st.info(
@@ -143,10 +138,8 @@ if "last_pricescan" in st.session_state:
         verdict = f"🤖 Коридор модели: ${m_lo:.2f} – ${m_hi:.2f}. Рыночные данные не загружены — вердикт только по модели."
         st.info(verdict)
 
-    # ---------- БЛОК D: ПАСПОРТ ----------
     st.divider()
 
-    # Собираем вердикт-строку для паспорта (совпадает с тем, что показал UI)
     if mkt_lo is not None:
         if lo <= hi:
             verdict_line = f"💎 Золотой коридор: ${lo:.2f} – ${hi:.2f} — сильные цены и по модели, и по рынку хитов."

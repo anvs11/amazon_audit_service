@@ -14,7 +14,7 @@ st.divider()
 
 st.subheader("🅰️ Вариант A")
 
-# Даём выбор: взять из истории или ввести с нуля
+# выбор взять из истории или ввести с нуля
 source_a = st.radio(
     "Источник варианта A:",
     ["📚 Из истории аудитов", "✍️ Ввести с нуля"],
@@ -50,9 +50,7 @@ else:
 
 st.divider()
 
-# ==========================================
-# ВАРИАНТ B: всегда ручной ввод (альтернатива)
-# ==========================================
+# всегда ручной ввод (альтернатива)
 st.subheader("🅱️ Вариант B (альтернатива)")
 
 with st.form("form_b"):
@@ -75,9 +73,6 @@ if "compare_payload_b" in st.session_state:
 
 st.divider()
 
-# ==========================================
-# КНОПКА СРАВНЕНИЯ
-# ==========================================
 can_compare = "compare_payload_a" in st.session_state and "compare_payload_b" in st.session_state
 
 if can_compare:
@@ -104,9 +99,8 @@ else:
     st.info("👆 Заполните оба варианта, чтобы активировать сравнение.")
 
 st.caption("💰 Стоимость: **$10** — два аудита Day-0 + запись победителя в историю")
-# ==========================================
-# РЕНДЕР РЕЗУЛЬТАТОВ (из session_state)
-# ==========================================
+
+# рендер результатов
 if "last_compare" in st.session_state:
     lc = st.session_state["last_compare"]
     payload_a, payload_b = lc["payload_a"], lc["payload_b"]
@@ -121,7 +115,7 @@ if "last_compare" in st.session_state:
     st.divider()
     st.subheader("🏆 Результаты сравнения")
 
-    # --- Общий вердикт ---
+    # общий вердикт
     if sa > sb + 3:
         winner, winner_name = "A", "Вариант A"
         winner_payload, winner_result = payload_a, ja
@@ -140,13 +134,11 @@ if "last_compare" in st.session_state:
             "Чтобы получить явного победителя, усильте описание, цену или фото одного из вариантов."
         )
 
-    # --- Метрики обеих ---
     m1, m2, m3 = st.columns(3)
     m1.metric("Вариант A", f"{sa}/100")
     m2.metric("Вариант B", f"{sb}/100")
     m3.metric("Δ (B − A)", f"{sb - sa:+.1f}")
 
-    # --- Детальное сравнение в две колонки ---
     st.divider()
     ca, cb = st.columns(2)
 
@@ -173,29 +165,28 @@ if "last_compare" in st.session_state:
                 icon = "✅" if f["impact"] == "positive" else "⚠️" if f["impact"] == "negative" else "ℹ️"
                 st.write(f"{icon} {f['feature']}: {f['value']}")
 
-    # --- КНОПКА СОХРАНЕНИЯ ПОБЕДИТЕЛЯ ---
-        if winner:
-            st.divider()
-            st.subheader("💾 Применить победителя")
-            st.info(
-                f"🏆 Победитель ({winner_name}) **уже записан в историю аудитов**. "
-                f"Кнопка ниже делает его текущей карточкой для Week-2, What-If и Price Scan."
-            )
-            if st.button(
-                    f"💾 Сделать {winner_name} текущей карточкой",
-                    type="primary",
-                    use_container_width=True
-            ):
-                save_day0_data(day0_input=winner_payload, day0_result=winner_result)
-                st.session_state["compare_saved_msg"] = (
-                    f"✅ {winner_name} установлен текущей карточкой для Week-2, What-If и Price Scan."
-                )
-                st.rerun()
+    # кнопка сохранения победителя и скачивание паспорта
+    st.divider()
+    st.subheader("💾 Применить победителя")
+    st.info(
+        f"🏆 Победитель ({winner_name}) **уже записан в историю аудитов**. "
+        f"Кнопка ниже делает его текущей карточкой для Week-2, What-If и Price Scan."
+    )
+    if st.button(
+            f"💾 Сделать {winner_name} текущей карточкой",
+            type="primary",
+            use_container_width=True,
+            key="compare_apply_winner"
+    ):
+        save_day0_data(day0_input=winner_payload, day0_result=winner_result)
+        st.session_state["compare_saved_msg"] = (
+            f"✅ {winner_name} установлен текущей карточкой для Week-2, What-If и Price Scan."
+        )
+        st.rerun()
 
-        if "compare_saved_msg" in st.session_state:
-            st.success(st.session_state["compare_saved_msg"])
+    if "compare_saved_msg" in st.session_state:
+        st.success(st.session_state["compare_saved_msg"])
 
-    # --- СКАЧИВАНИЕ ПАСПОРТА ---
     st.divider()
     report_md = generate_compare_report(
         st.session_state['user']['email'],
